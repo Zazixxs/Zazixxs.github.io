@@ -1,0 +1,266 @@
+﻿@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/plex-mono.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --accent: #62f5d3;
+  --line: rgba(209, 225, 255, .13);
+  --inset: clamp(22px, 3.2vw, 58px);
+  --top: max(26px, env(safe-area-inset-top));
+  --bottom: max(clamp(22px, 4.8vh, 60px), env(safe-area-inset-bottom));
+  font: 500 15px "Space Grotesk", sans-serif;
+  color: #f1f5fc;
+  background: #080a10;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background:
+    radial-gradient(ellipse 51% 64% at 50% 44%, #253e60 0, #121d30 47%, transparent 100%),
+    linear-gradient(#0b0e16, #07090e);
+}
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, #839ed82c 0.75px, transparent 1.05px) center / 26px 26px;
+  mask-image: radial-gradient(ellipse at 50% 42%, #0009 12%, #000 48%, transparent 82%);
+}
+header, h1, .utilities, .controls, .controls > div, .hint {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  z-index: 1;
+  top: var(--top);
+  left: max(var(--inset), env(safe-area-inset-left));
+  right: max(var(--inset), env(safe-area-inset-right));
+  justify-content: space-between;
+  pointer-events: none;
+}
+h1 { margin: 0; gap: 12px; font-size: 32px; font-weight: 700; letter-spacing: -1.6px }
+h1 img { width: 36px; height: auto }
+.utilities { gap: 12px; pointer-events: auto }
+button {
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  transition: background-color .15s, color .15s, border-color .15s, transform .15s;
+}
+.round { width: 42px; height: 42px; border-radius: 50% }
+.utilities button {
+  background-color: #121721b0;
+  color: #d7dce7;
+  border-color: var(--line);
+  width: 44px;
+  height: 44px;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.solid { stroke: none; fill: currentColor }
+[aria-pressed=false] .on, [aria-pressed=true] .off, [hidden],
+.paused .pause-icon, #play:not(.paused) .play-icon { display: none }
+#sound[aria-pressed=true] { color: var(--accent) }
+main {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(var(--top) + 32px) 0 var(--bottom);
+}
+#stage {
+  position: relative;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#stage:active { cursor: grabbing }
+#stage.moving { cursor: move }
+canvas { position: absolute; pointer-events: none }
+#shadow {
+  position: absolute;
+  background: radial-gradient(ellipse, #03050be6, #02050b70 40%, transparent 72%);
+  filter: blur(7px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.panel { display: grid; justify-items: center; gap: clamp(16px, 2.8vh, 34px); z-index: 1; pointer-events: none }
+.hint { color: #a4afc2; font-size: 14px; font-weight: 450; margin: 0; gap: 9px }
+.hint svg { width: 18px; height: 18px; stroke-width: 1.6 }
+.dot { height: 3px; width: 3px; margin: 0 4px; background: #737e90; border-radius: 50% }
+.touch { display: none }
+@media (pointer: coarse) {
+  .mouse { display: none }
+  .touch { display: inline }
+}
+.controls {
+  pointer-events: auto;
+  padding: 14px 22px 14px 15px;
+  border-radius: 23px;
+  border: 1px solid var(--line);
+  background: linear-gradient(175deg, #1a202b, #121620 85%);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 12px 36px #0004, 0 3px 9px #0002;
+}
+.controls > div { gap: 12px; height: 32px }
+.controls > div + div {
+  padding-left: 24px;
+  margin-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.controls .actions { gap: 6px; height: 44px }
+#play {
+  width: 44px;
+  height: 44px;
+  color: #09241f;
+  background-color: var(--accent);
+  box-shadow: 0 0 20px #51ffd51c, inset 0 1px #ffffff77;
+}
+#reset { color: #e6ecf5 }
+#shake { gap: 8px; height: 42px; border-radius: 12px; padding: 0 8px }
+#shake.active svg { animation: shake .32s ease }
+@keyframes shake {
+  25%,75% { transform: translateX(3px) rotate(12deg) }
+  50% { transform: translateX(-3px) rotate(-12deg) }
+}
+output { font: 500 14px "Plex Mono", monospace; text-align: center }
+#reading { color: var(--accent); min-width: 4ch }
+#gravity {
+  --fill: 50%;
+  appearance: none;
+  background: transparent;
+  height: 36px;
+  width: clamp(90px, 10vw, 144px);
+  cursor: pointer;
+  margin: 0;
+  touch-action: none;
+}
+#gravity::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill), #414959 var(--fill));
+  border-radius: 3px;
+}
+#gravity::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill), #414959 var(--fill));
+  border-radius: 3px;
+}
+#gravity::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px #61ffdb47;
+}
+#gravity::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px #61ffdb47;
+}
+.balls button { width: 31px; height: 31px; background-color: #ffffff08; border-color: var(--line) }
+.balls svg { width: 16px; height: 16px }
+#count { min-width: 2ch }
+button:disabled { opacity: .35; cursor: default }
+@media (hover: hover) {
+  button:enabled:hover { background-color: #ffffff12; color: white; border-color: #ffffff25 }
+  #play:hover { background-color: #94ffe6 }
+}
+button:enabled:active { transform: scale(.91) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+
+@media (max-width: 750px) {
+  :root { --top: max(20px, env(safe-area-inset-top)); --bottom: max(24px, env(safe-area-inset-bottom)) }
+  h1 { font-size: 27px; gap: 9px }
+  h1 img { width: 31px }
+  .utilities { gap: 9px }
+  .utilities button { height: 40px; width: 40px }
+  .panel { gap: 18px }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 0;
+    width: min(94vw, 430px);
+    padding: 13px 16px;
+  }
+  .controls > div + div { padding-left: 0; margin-left: 0; border: 0 }
+  .controls .gravity { grid-row: 2; grid-column: span 2; border-top: 1px solid var(--line); padding-top: 10px; height: 44px; gap: 16px }
+  #gravity { flex: 1; min-width: 0 }
+  .controls .actions { gap: 2px }
+  .balls { justify-self: end }
+  .controls .balls { gap: 8px }
+  #shake { padding: 0 6px; gap: 6px }
+  .hint { font-size: 13px; gap: 7px }
+}
+@media (max-width: 375px) {
+  .controls { font-size: 14px; padding: 12px 10px }
+  .balls span { display: none }
+  .hint { font-size: 12px; gap: 5px }
+}
+@media (max-height: 590px) {
+  :root { --top: max(12px, env(safe-area-inset-top)); --bottom: max(12px, env(safe-area-inset-bottom)) }
+  .panel { gap: 9px }
+}
+@media (orientation: landscape) and (max-height: 590px) {
+  main { padding-top: 3px }
+  .hint { display: none }
+  .controls { display: flex; padding: 6px 12px; width: auto; font-size: 14px; border-radius: 18px }
+  .controls .gravity, .controls .balls {
+    border: 0;
+    border-left: 1px solid var(--line);
+    padding: 0 0 0 14px;
+    margin-left: 14px;
+    height: 30px;
+    gap: 8px;
+  }
+  #gravity { min-width: 72px }
+  h1 { font-size: 23px }
+  h1 img { width: 26px }
+  .utilities button { width: 36px; height: 36px }
+}
+@media (orientation: landscape) and (max-height: 590px) and (max-width: 620px) {
+  .controls { padding: 5px 8px }
+  .controls .gravity, .controls .balls { padding-left: 6px; margin-left: 6px; gap: 6px }
+  .balls span, #shake svg { display: none }
+  .controls .actions { height: 38px }
+  #play, #reset { width: 36px; height: 36px }
+  #gravity { min-width: 46px; width: 12vw }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important }
+}
